@@ -8,7 +8,7 @@ Run with `scripts/feed_check/feed_check.py`.
 | V2 | Lambda free allowance applies | not yet run | | needs AWS account |
 | V3 | Compatible pinned versions (Airflow 3, Cosmos, dbt-athena, PyIceberg, Strimzi) | not yet run | | |
 | V4 | dbt-athena Iceberg `merge` incremental works | not yet run | | needs AWS account |
-| V5 | Claude Haiku on Bedrock in us-east-1 | not yet run | | needs AWS account; also check for a newer Haiku |
+| V5 | Claude Haiku on Bedrock (region is us-east-2, not us-east-1) | **PASS — Haiku 4.5** | 2026-11-28 | Works in the us-east-2 playground on "reduced quotas" access (AWS Support case). Haiku 5.5 is listed but unavailable under reduced quotas, so the project stays on Haiku 4.5. |
 | V6 | GTFS static zip downloadable via City of Toronto CKAN API | **FAIL → fallback adopted** | 2026-11-25 | See below. |
 | V7 | Raw-table volumes within 2× of §5.2 | not yet run | | needs collector running |
 
