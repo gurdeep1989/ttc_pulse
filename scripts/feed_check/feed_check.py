@@ -51,8 +51,9 @@ CKAN_PACKAGE_URL = (
 # Fallback mirror (Mobility Database feed mdb-2253).
 MOBILITY_DB_URL = "https://files.mobilitydatabase.org/mdb-2253/latest.zip"
 
-# Spec §2.1: identify ourselves politely. Update with the public repo URL once it exists.
-USER_AGENT = "ttc-pulse/0.1 (portfolio data project; feed check script)"
+# Spec §2.1: identify ourselves politely, naming the public repo.
+# TODO: move to one shared constant when the collector is built (Phase 7).
+USER_AGENT = "ttc-pulse/0.1 (+https://github.com/gurdeep1989/ttc_pulse)"
 
 TORONTO = ZoneInfo("America/Toronto")
 MATCH_TARGET = 0.95  # V1 threshold
