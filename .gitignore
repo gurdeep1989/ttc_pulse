@@ -20,6 +20,7 @@ dbt/dbt_packages/
 *.tfstate.*
 *.tfvars
 crash.log
+tfplan
 
 # Secrets — never commit
 .env
@@ -30,3 +31,6 @@ kubeconfig*
 .DS_Store
 .idea/
 .vscode/
+
+# Local agent workspaces (plan ledgers)
+.superpowers/
