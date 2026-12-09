@@ -7,3 +7,13 @@ output "lake_bucket" {
   description = "Iceberg warehouse files and Athena results."
   value       = aws_s3_bucket.lake.bucket
 }
+
+output "glue_databases" {
+  description = "Glue databases (warehouse layers + dev twins)."
+  value       = sort(keys(aws_glue_catalog_database.this))
+}
+
+output "athena_workgroups" {
+  description = "Athena workgroup -> query results location."
+  value       = { for k, wg in aws_athena_workgroup.this : k => wg.configuration[0].result_configuration[0].output_location }
+}
