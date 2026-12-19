@@ -8,6 +8,10 @@ override_data {
   values = { account_id = "123456789012" }
 }
 
+variables {
+  alert_email = "alerts@example.com"
+}
+
 run "eight_glue_databases" {
   command = apply # mock provider: offline
   assert {

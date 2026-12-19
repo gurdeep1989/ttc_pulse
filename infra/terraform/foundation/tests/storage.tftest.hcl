@@ -8,6 +8,10 @@ override_data {
   values = { account_id = "123456789012" }
 }
 
+variables {
+  alert_email = "alerts@example.com"
+}
+
 run "buckets_named_by_account" {
   command = apply # mock provider: offline, but fills values a plan leaves unknown
   assert {
