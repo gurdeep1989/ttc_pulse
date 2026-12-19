@@ -164,3 +164,27 @@ def test_handler_parses_scheduler_time(monkeypatch):
     assert seen["second_fetch"] is False
     assert seen["remaining_s"]() == 54.0
     assert result == {"key": "ttc/snapshots/x.tar.gz"}
+
+
+def test_handler_falls_back_to_current_minute_if_time_is_unreadable(monkeypatch):
+    # Seen live 2026-12-19: Scheduler passed the placeholder through unreplaced.
+    # Collecting with the current minute beats crashing every minute and losing data.
+    seen = {}
+
+    def fake_run_collection(**kwargs):
+        seen.update(kwargs)
+        return "k"
+
+    class Context:
+        def get_remaining_time_in_millis(self):
+            return 54_000
+
+    monkeypatch.setattr(handler_module, "run_collection", fake_run_collection)
+    monkeypatch.setenv("SNAPSHOT_BUCKET", "b")
+    before = datetime.now(timezone.utc).replace(second=0, microsecond=0)
+
+    handler_module.handler({"scheduled_time": "<aws.scheduler.scheduled-time>"}, Context())
+
+    after = datetime.now(timezone.utc).replace(second=0, microsecond=0)
+    assert before <= seen["scheduled"] <= after
+    assert seen["scheduled"].second == 0

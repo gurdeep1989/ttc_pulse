@@ -62,6 +62,12 @@ run "schedule_every_minute_with_scheduled_time" {
     error_message = "The schedule must pass its scheduled time so late runs write the right minute."
   }
   assert {
+    # Scheduler only substitutes the literal placeholder text. jsonencode() writes < and >
+    # as < and >, which Scheduler passes through unchanged (bug found 2026-12-19).
+    condition     = strcontains(aws_scheduler_schedule.collector.target[0].input, "\"<aws.scheduler.scheduled-time>\"")
+    error_message = "The input must contain the placeholder with literal < and >, not \\u003c/\\u003e escapes."
+  }
+  assert {
     condition     = aws_scheduler_schedule.collector.target[0].retry_policy[0].maximum_retry_attempts == 0
     error_message = "No retries: the next minute's run is the retry."
   }
@@ -94,5 +100,19 @@ run "lambda_can_only_put_snapshots" {
       if contains(s.Action, "s3:PutObject")
     ]) == ["arn:aws:s3:::ttc-pulse-snapshots-123456789012/ttc/snapshots/*"]
     error_message = "PutObject is limited to ttc/snapshots/ in the snapshot bucket."
+  }
+}
+
+run "lambda_does_not_retry_failed_runs" {
+  command = apply
+  assert {
+    # Lambda retries failed async invocations twice by default, so one bad minute became
+    # three runs (seen 2026-12-19). The next scheduled minute is the retry.
+    condition = (
+      aws_lambda_function_event_invoke_config.collector.function_name == "ttc-pulse-collector" &&
+      aws_lambda_function_event_invoke_config.collector.maximum_retry_attempts == 0 &&
+      aws_lambda_function_event_invoke_config.collector.maximum_event_age_in_seconds == 60
+    )
+    error_message = "Failed collector runs must not be retried by Lambda."
   }
 }

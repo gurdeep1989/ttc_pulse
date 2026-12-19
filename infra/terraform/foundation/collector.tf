@@ -79,6 +79,13 @@ resource "aws_lambda_function" "collector" {
   depends_on = [aws_cloudwatch_log_group.collector, aws_iam_role_policy.collector]
 }
 
+# Lambda retries failed async runs twice by default; the next minute is our retry.
+resource "aws_lambda_function_event_invoke_config" "collector" {
+  function_name                = aws_lambda_function.collector.function_name
+  maximum_retry_attempts       = 0
+  maximum_event_age_in_seconds = 60
+}
+
 # --- Scheduler role: may invoke this one function only.
 resource "aws_iam_role" "collector_scheduler" {
   name = "${local.collector_name}-scheduler"
@@ -118,7 +125,9 @@ resource "aws_scheduler_schedule" "collector" {
     arn      = aws_lambda_function.collector.arn
     role_arn = aws_iam_role.collector_scheduler.arn
     # The scheduled minute travels with the event, so a late run writes the right key.
-    input = jsonencode({ scheduled_time = "<aws.scheduler.scheduled-time>" })
+    # Written as a literal string on purpose: jsonencode() would escape < and > as
+    # </> and Scheduler would then pass the placeholder through unreplaced.
+    input = "{\"scheduled_time\": \"<aws.scheduler.scheduled-time>\"}"
 
     retry_policy {
       maximum_retry_attempts       = 0  # the next minute is the retry

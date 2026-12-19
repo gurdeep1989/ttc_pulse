@@ -6,6 +6,7 @@ late or repeated run writes the same minute's key. Environment:
   SECOND_VEHICLE_FETCH   "true" (default) or "false" — the V2 cost fallback
 """
 
+import json
 import os
 import time
 import urllib.error
@@ -27,7 +28,11 @@ def _get(url: str, headers: dict[str, str], timeout: float) -> tuple[int, bytes]
 def _scheduled_minute(event: dict) -> datetime:
     raw = (event or {}).get("scheduled_time")
     if raw:
-        return datetime.fromisoformat(raw.replace("Z", "+00:00")).astimezone(timezone.utc)
+        try:
+            return datetime.fromisoformat(raw.replace("Z", "+00:00")).astimezone(timezone.utc)
+        except ValueError:
+            # Keep collecting rather than crash every minute; the log line flags the config bug.
+            print(json.dumps({"warning": "unreadable scheduled_time, using current minute", "value": raw}))
     return datetime.now(timezone.utc).replace(second=0, microsecond=0)
 
 
