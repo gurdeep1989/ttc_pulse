@@ -12,9 +12,25 @@ ARGS   ?=
 AWS_ENV = eval "$$(aws configure export-credentials --format env)"
 ACCOUNT = $$(aws sts get-caller-identity --query Account --output text)
 
-.PHONY: aws-check tf-test tf-lint \
+# Python: point straight at the project's source folders. macOS keeps marking the
+# editable-install .pth files in .venv hidden, and Python 3.14 skips hidden .pth files.
+PY     := .venv/bin/python
+PYPATH := libs/ttc_schemas/src:services/collector/src
+
+.PHONY: py-test feed-check aws-check tf-test tf-lint \
         bootstrap-init bootstrap-plan bootstrap-apply \
         foundation-init foundation-plan foundation-apply
+
+## All Python tests (translator library + collector).
+py-test:
+	@for d in libs/ttc_schemas services/collector; do \
+	  echo "== pytest: $$d"; \
+	  (cd $$d && PYTHONPATH=src $(CURDIR)/$(PY) -m pytest -q) || exit 1; \
+	done
+
+## Live TTC feed check (spec §16, V1/V6). Extra flags: make feed-check ARGS=--no-save
+feed-check:
+	PYTHONPATH=$(PYPATH) $(PY) scripts/feed_check/feed_check.py $(ARGS)
 
 ## Fail fast with a clear message if the AWS session has expired.
 aws-check:
