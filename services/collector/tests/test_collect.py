@@ -78,15 +78,17 @@ def test_happy_path_one_put_with_four_payloads(vehicles_bytes, trips_bytes, aler
     assert set(uploads.members()) == {"vehicles.pb", "trips.pb", "alerts.pb", "vehicles_30s.pb", "manifest.json"}
 
 
-def test_second_vehicle_fetch_waits_until_30s(vehicles_bytes, trips_bytes, alerts_bytes):
-    clock, uploads = Clock(SCHEDULED + timedelta(seconds=4)), Uploads()
+def test_second_vehicle_fetch_is_30s_after_the_first(vehicles_bytes, trips_bytes, alerts_bytes):
+    # Scheduler starts each run at some second within the minute (seen live: :22), so the
+    # second reading is timed from the first one, not from the clock's :30.
+    clock, uploads = Clock(SCHEDULED + timedelta(seconds=22)), Uploads()
     feeds = Feeds(clock, all_ok(vehicles_bytes, trips_bytes, alerts_bytes))
 
     collect(clock, feeds, uploads)
 
-    assert clock.sleeps == [26.0]
+    assert clock.sleeps == [30.0]
     vehicle_times = [at for url, at in feeds.requests if url == VEHICLES]
-    assert vehicle_times[-1] == SCHEDULED + timedelta(seconds=30)
+    assert vehicle_times == [SCHEDULED + timedelta(seconds=22), SCHEDULED + timedelta(seconds=52)]
 
 
 def test_second_fetch_disabled_by_flag(vehicles_bytes, trips_bytes, alerts_bytes):

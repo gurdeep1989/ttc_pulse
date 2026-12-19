@@ -1,7 +1,7 @@
 # The always-on collector (spec §4.1): a Lambda run every minute by EventBridge Scheduler.
 
 variable "collector_second_fetch" {
-  description = "Fetch vehicles again at :30 each minute. false = the V2 cost fallback (~90% less run time)."
+  description = "Fetch vehicles a second time, 30 s after the first, each minute. false = the V2 cost fallback (~90% less run time)."
   type        = bool
   default     = true
 }
