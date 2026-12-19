@@ -21,6 +21,8 @@ dbt/dbt_packages/
 *.tfvars
 crash.log
 tfplan
+.build/
+.terraform-test/
 
 # Secrets — never commit
 .env

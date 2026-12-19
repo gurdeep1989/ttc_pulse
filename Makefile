@@ -38,13 +38,14 @@ aws-check:
 	  || { echo "AWS session expired or missing — run: aws login" >&2; exit 1; }; \
 	echo "AWS OK: account $$acct, region $(REGION)"
 
-## Offline tests against a mock AWS provider (no AWS calls, no cost).
+## Offline tests against a mock AWS provider (no AWS calls, no cost, no login needed).
+## They use their own working folder (.terraform-test) so they never touch the real backend.
 tf-test:
 	@for s in bootstrap foundation; do \
 	  [ -d $(TF_DIR)/$$s/tests ] || continue; \
 	  echo "== terraform test: $$s"; \
-	  terraform -chdir=$(TF_DIR)/$$s init -backend=false -input=false >/dev/null \
-	    && terraform -chdir=$(TF_DIR)/$$s test || exit 1; \
+	  TF_DATA_DIR=.terraform-test terraform -chdir=$(TF_DIR)/$$s init -backend=false -input=false >/dev/null \
+	    && TF_DATA_DIR=.terraform-test terraform -chdir=$(TF_DIR)/$$s test || exit 1; \
 	done
 
 ## Formatting and syntax checks for every stack.
@@ -52,8 +53,8 @@ tf-lint:
 	terraform fmt -check -recursive $(TF_DIR)
 	@for s in bootstrap foundation; do \
 	  [ -d $(TF_DIR)/$$s ] || continue; \
-	  terraform -chdir=$(TF_DIR)/$$s init -backend=false -input=false >/dev/null \
-	    && terraform -chdir=$(TF_DIR)/$$s validate || exit 1; \
+	  TF_DATA_DIR=.terraform-test terraform -chdir=$(TF_DIR)/$$s init -backend=false -input=false >/dev/null \
+	    && TF_DATA_DIR=.terraform-test terraform -chdir=$(TF_DIR)/$$s validate || exit 1; \
 	done
 
 ## bootstrap: the Terraform state bucket (local state, run once).

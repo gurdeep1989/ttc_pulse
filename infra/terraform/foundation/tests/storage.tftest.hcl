@@ -1,5 +1,7 @@
 # Offline tests for the snapshot and lake buckets (mock AWS provider, no cost).
-mock_provider "aws" {}
+mock_provider "aws" {
+  source = "./tests/mocks"
+}
 
 override_data {
   target = data.aws_caller_identity.current
