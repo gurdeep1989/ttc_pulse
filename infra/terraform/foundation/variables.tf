@@ -14,3 +14,14 @@ variable "snapshot_retention_days" {
     error_message = "snapshot_retention_days must be a whole number of at least 30, so a typo cannot delete recent data."
   }
 }
+
+variable "alert_email" {
+  description = "Where collector alarms are emailed. Private: set it in gitignored terraform.tfvars, never in code."
+  type        = string
+  # No default on purpose: the public repo must not contain the address.
+
+  validation {
+    condition     = can(regex("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$", var.alert_email))
+    error_message = "alert_email must look like an email address."
+  }
+}

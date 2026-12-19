@@ -17,3 +17,8 @@ output "athena_workgroups" {
   description = "Athena workgroup -> query results location."
   value       = { for k, wg in aws_athena_workgroup.this : k => wg.configuration[0].result_configuration[0].output_location }
 }
+
+output "collector_function_name" {
+  description = "The collector Lambda (runs every minute)."
+  value       = aws_lambda_function.collector.function_name
+}

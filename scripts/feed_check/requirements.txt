@@ -1,1 +1,2 @@
 gtfs-realtime-bindings>=1.0.0
+-e ../../services/collector  # shared FEEDS and USER_AGENT

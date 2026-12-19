@@ -32,16 +32,11 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from google.transit import gtfs_realtime_pb2
+from ttc_collector.feeds import FEEDS, USER_AGENT  # one source for URLs and User-Agent (spec §2.1)
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 FIXTURE_DIR = REPO_ROOT / "libs" / "ttc_schemas" / "tests" / "fixtures" / "feed_samples"
 CACHE_DIR = Path(__file__).resolve().parent / ".cache"
-
-FEEDS = {
-    "vehicles": "https://bustime.ttc.ca/gtfsrt/vehicles",
-    "trips": "https://bustime.ttc.ca/gtfsrt/trips",
-    "alerts": "https://bustime.ttc.ca/gtfsrt/alerts",
-}
 
 # City of Toronto open data portal (CKAN). The TTC schedule dataset lives here.
 CKAN_PACKAGE_URL = (
@@ -50,10 +45,6 @@ CKAN_PACKAGE_URL = (
 )
 # Fallback mirror (Mobility Database feed mdb-2253).
 MOBILITY_DB_URL = "https://files.mobilitydatabase.org/mdb-2253/latest.zip"
-
-# Spec §2.1: identify ourselves politely, naming the public repo.
-# TODO: move to one shared constant when the collector is built (Phase 7).
-USER_AGENT = "ttc-pulse/0.1 (+https://github.com/gurdeep1989/ttc_pulse)"
 
 TORONTO = ZoneInfo("America/Toronto")
 MATCH_TARGET = 0.95  # V1 threshold

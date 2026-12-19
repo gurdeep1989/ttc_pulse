@@ -1,9 +1,15 @@
 # Offline tests for the Glue databases and Athena workgroups (mock AWS provider, no cost).
-mock_provider "aws" {}
+mock_provider "aws" {
+  source = "./tests/mocks"
+}
 
 override_data {
   target = data.aws_caller_identity.current
   values = { account_id = "123456789012" }
+}
+
+variables {
+  alert_email = "alerts@example.com"
 }
 
 run "eight_glue_databases" {
