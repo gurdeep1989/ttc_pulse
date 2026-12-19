@@ -50,8 +50,10 @@ run "second_fetch_toggle_is_a_variable" {
 run "schedule_every_minute_with_scheduled_time" {
   command = apply
   assert {
-    condition     = aws_scheduler_schedule.collector.schedule_expression == "rate(1 minute)"
-    error_message = "Collector runs every minute."
+    # cron fires at second 0 of every minute. rate(1 minute) counts from when the schedule
+    # was created (seen live 2026-12-19: runs at :37), which makes the :30 fetch impossible.
+    condition     = aws_scheduler_schedule.collector.schedule_expression == "cron(* * * * ? *)"
+    error_message = "Collector runs at the start of every clock minute."
   }
   assert {
     condition     = aws_scheduler_schedule.collector.flexible_time_window[0].mode == "OFF"

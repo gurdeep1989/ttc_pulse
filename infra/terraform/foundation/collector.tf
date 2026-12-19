@@ -114,8 +114,11 @@ resource "aws_iam_role_policy" "collector_scheduler" {
 }
 
 resource "aws_scheduler_schedule" "collector" {
-  name                = "${local.collector_name}-every-minute"
-  schedule_expression = "rate(1 minute)"
+  name = "${local.collector_name}-every-minute"
+  # cron = second 0 of every clock minute (UTC). Not rate(1 minute): a rate counts from
+  # when the schedule was created, so runs would start mid-minute and miss :30.
+  schedule_expression          = "cron(* * * * ? *)"
+  schedule_expression_timezone = "UTC"
 
   flexible_time_window {
     mode = "OFF"
