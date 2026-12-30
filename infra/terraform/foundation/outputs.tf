@@ -22,3 +22,8 @@ output "collector_function_name" {
   description = "The collector Lambda (runs every minute)."
   value       = aws_lambda_function.collector.function_name
 }
+
+output "timetable_function_name" {
+  description = "The daily timetable (GTFS) capture Lambda (Phase 7b)."
+  value       = aws_lambda_function.timetable.function_name
+}
