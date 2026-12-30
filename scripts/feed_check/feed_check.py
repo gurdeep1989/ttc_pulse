@@ -200,12 +200,19 @@ def check_match(feeds, zf: zipfile.ZipFile) -> bool:
     trips = read_csv(zf, "trips.txt")
     service_of = {r["trip_id"]: r["service_id"] for r in trips}
     cal = read_csv(zf, "calendar.txt")
+    today = datetime.now(TORONTO)
     if cal:
-        print(f"  schedule period : {min(r['start_date'] for r in cal)} → "
+        first_day = min(r["start_date"] for r in cal)
+        print(f"  schedule period : {first_day} → "
               f"{max(r['end_date'] for r in cal)}  ({len(trips)} trips)")
+        # Changeover days: the mirror can publish the next timetable before it takes effect.
+        # Comparing today's buses against it would be a false FAIL, so say so instead.
+        if first_day > today.strftime("%Y%m%d"):
+            print(f"\n  V1 SKIPPED — downloaded timetable starts {first_day}; "
+                  "the live feed still runs the previous one")
+            return True
 
     # A trip running at 1 a.m. can belong to *yesterday's* service day (times like 25:30:00).
-    today = datetime.now(TORONTO)
     running = active_service_ids(zf, today) | active_service_ids(zf, today - timedelta(days=1))
 
     def report(label: str, ids: set[str]) -> float:
