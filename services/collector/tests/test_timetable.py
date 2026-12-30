@@ -198,3 +198,35 @@ def test_bad_zip_uploads_nothing(tmp_path):
         w.run()
     assert w.puts == []
     assert w.markers_written == []
+
+
+# --- timetable_handler (real wiring, no AWS) -------------------------------------
+
+from ttc_collector import timetable_handler  # noqa: E402
+
+
+def test_handler_wires_capture(monkeypatch, tmp_path):
+    monkeypatch.setenv("SNAPSHOT_BUCKET", "bucket")
+    monkeypatch.delenv("TIMETABLE_URL", raising=False)
+    downloads = []
+    fake_zip = make_gtfs(tmp_path / "gtfs.zip")
+    monkeypatch.setattr(timetable_handler, "_download", lambda url, dest: downloads.append((url, dest)) or fake_zip)
+
+    def fake_capture(**kw):
+        assert set(kw) == {"head", "download", "exists", "put_file", "read_marker", "write_marker", "now"}
+        kw["download"]()
+        return "unchanged"
+
+    monkeypatch.setattr(timetable_handler, "capture", fake_capture)
+
+    assert timetable_handler.handler({}, None) == {"result": "unchanged"}
+    assert downloads == [("https://files.mobilitydatabase.org/mdb-2253/latest.zip", Path("/tmp/gtfs.zip"))]
+
+
+def test_download_streams_to_disk(tmp_path):
+    src = tmp_path / "src.zip"
+    src.write_bytes(b"x" * (3 * 1024 * 1024 + 5))  # bigger than one 1 MB chunk
+    dest = tmp_path / "out" / "gtfs.zip"
+
+    assert timetable_handler._download(src.as_uri(), dest) == dest
+    assert dest.read_bytes() == src.read_bytes()
